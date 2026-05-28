@@ -1,0 +1,53 @@
+name: Deploy to Server
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build app
+        run: npm run build
+
+      - name: Configure SSH key for file copy
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+      - name: Copy files to server
+        run: |
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no -r dist Dockerfile nginx.conf \
+            "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/"
+
+      - name: Configure SSH key for remote docker commands
+        run: |
+          echo "${{ secrets.ROOT_SSH_KEY }}" > ~/.ssh/root_key
+          chmod 600 ~/.ssh/root_key
+
+      - name: Rebuild and restart Docker container
+        run: |
+          ssh -i ~/.ssh/root_key -o StrictHostKeyChecking=no \
+            "${{ secrets.ROOT_USER }}@${{ secrets.DEPLOY_HOST }}" "\
+              cd '${{ secrets.DEPLOY_PATH }}' && \
+              docker build -t react-judge-app . && \
+              docker stop react-judge-app || true && \
+              docker rm react-judge-app || true && \
+              docker run -d --name react-judge-app -p 8888:80 react-judge-app"

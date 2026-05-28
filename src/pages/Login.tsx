@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -30,22 +29,22 @@ const Login = () => {
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl text-center">발표 심사 시스템</CardTitle>
           <CardDescription className="text-center">
-            심사자 이름을 입력하여 시작하세요
+            심사자 이름 (혹은 이메일)을 입력하세요
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">심사자 이름</Label>
+            <Label htmlFor="name">심사자 이름 (혹은 이메일)</Label>
             <Input
               id="name"
-              placeholder="이름을 입력하세요"
+              placeholder="이름 (혹은 이메일)을 입력하세요"
               value={reviewerName}
               onChange={(e) => setReviewerName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
             />
           </div>
           <p className="text-sm text-muted-foreground">
-            * 입력하신 이름은 구글 시트의 탭 이름과 일치해야 합니다.
+            * 입력하신 이름은 시스템상의 이름 (혹은 이메일)과 일치해야 합니다.
           </p>
         </CardContent>
         <CardFooter>
